@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rest-app
+  labels:
+    app: rest-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      env: dev
+  template:
+    metadata:
+      labels:
+        env: dev
+    spec:
+      hostname: rest-host1
+      containers:
+      - name: rest-app
+#        image: fuyjcnbr/microservice_2025_14:latest
+        image: host.minikube.internal:5000/microservice_2025_14:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: {{ .Values.rest_api_port }}
+        envFrom:
+          - configMapRef:
+              name: rest-configmap1
+        env:
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secret
+                key: postgres
+          - name: ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secret
+                key: root
+          - name: DB_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: rest-configmap1
+                key: db_name

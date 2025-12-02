@@ -1,0 +1,38 @@
+services:
+  postgres16:
+    image: postgres:16
+    container_name: postgres16
+    hostname: postgres16-host
+    ports:
+      - "5452:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - bdn
+  rest:
+    image: microservice_2025_14
+    container_name: microservice_2025_14
+    hostname: microservice_2025_14-host
+    depends_on:
+      - postgres16
+    ports:
+      - "8223:8223" # fastapi
+    networks:
+      - bdn
+    command: "/start.sh"
+    volumes:
+      - ../:/src
+    environment:
+      POSTGRES_SERVICE_SERVICE_HOST: postgres16-host
+      POSTGRES_SERVICE_SERVICE_PORT: 5432
+      POSTGRES_PASSWORD: postgres
+      ROOT_PASSWORD: root
+      db_name: test_db
+networks:
+  bdn:
+    name: bdn
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.23.0.0/24

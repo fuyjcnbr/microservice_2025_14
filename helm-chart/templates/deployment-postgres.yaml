@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-app
+  labels:
+    app: postgres-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      env: dev
+  template:
+    metadata:
+      labels:
+        env: dev
+    spec:
+      hostname: postgres-host1
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: pvc-for-postgres
+      containers:
+      - name: postgres-app
+        image: postgres:16
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+          - mountPath: /var/lib/postgresql/data
+            name: postgres-storage
+        env:
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secret
+                key: postgres
+          - name: ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secret
+                key: root
+          - name: DB_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: rest-configmap1
+                key: db_name
+          - name: PGDATA
+            value: /var/lib/postgresql/data/pgdata
+#        command: ["/bin/sh"]
+#        args: ["-c", "sleep 10; psql -U postgres -c \"create user root with password '$ROOT_PASSWORD';\"; psql -U postgres -c \"create database test_db owner root;\" "]
+
+
+
+
+#apiVersion: apps/v1
+#kind: Deployment
+#metadata:
+#  name: postgres
+#  spec:
+#    replicas: 1
+#    selector:
+#    matchLabels:
+#    app: postgres
+#    template:
+#      metadata:
+#        labels:
+#          app: postgres
+#spec:
+#  hostname: postgres_host1
+#  volumes:
+#    - name: postgres-storage
+#  persistentVolumeClaim:
+#    claimName: pvc-for-postgres
+#containers:
+#  - name: postgres
+#image: postgres:16
+#imagePullPolicy: IfNotPresent
+#ports:
+#  - containerPort: 5432
+#env:
+#  - name: POSTGRES_PASSWORD
+#    valueFrom:
+#      secretKeyRef:
+#        name: postgres-secret
+#        key: postgres
+#  - name: PGDATA
+#    value: /var/lib/postgresql/data/pgdata
+#volumeMounts:
+#  - mountPath: /var/lib/postgresql/data
+#    name: postgres-storage
